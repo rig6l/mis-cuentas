@@ -1,0 +1,2965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Cuentas - Contabilidad Personal (S/)</title>
+  <!-- Tailwind CSS por CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- React y ReactDOM 18 por CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone para transpilar JSX en el navegador -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#F6F7F4] text-slate-900 font-sans antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ============================================================
+    // ÍCONOS SVG EN LÍNEA (EQUIVALENTES A LUCIDE-REACT)
+    // ============================================================
+    const IconBase = ({ className = 'w-6 h-6', children, ...props }) => (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        {...props}
+      >
+        {children}
+      </svg>
+    );
+
+    const Home = (props) => (
+      <IconBase {...props}>
+        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      </IconBase>
+    );
+
+    const Bell = (props) => (
+      <IconBase {...props}>
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </IconBase>
+    );
+
+    const Wallet = (props) => (
+      <IconBase {...props}>
+        <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+      </IconBase>
+    );
+
+    const BarChart3 = (props) => (
+      <IconBase {...props}>
+        <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+        <path d="M18 17V9" />
+        <path d="M13 17V5" />
+        <path d="M8 17v-3" />
+      </IconBase>
+    );
+
+    const Plus = (props) => (
+      <IconBase {...props}>
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </IconBase>
+    );
+
+    const Minus = (props) => (
+      <IconBase {...props}>
+        <path d="M5 12h14" />
+      </IconBase>
+    );
+
+    const ArrowLeftRight = (props) => (
+      <IconBase {...props}>
+        <path d="M8 3 4 7l4 4" />
+        <path d="M4 7h16" />
+        <path d="m16 21 4-4-4-4" />
+        <path d="M20 17H4" />
+      </IconBase>
+    );
+
+    const ArrowLeft = (props) => (
+      <IconBase {...props}>
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </IconBase>
+    );
+
+    const Check = (props) => (
+      <IconBase {...props}>
+        <path d="M20 6 9 17l-5-5" />
+      </IconBase>
+    );
+
+    const Clock = (props) => (
+      <IconBase {...props}>
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </IconBase>
+    );
+
+    const Pencil = (props) => (
+      <IconBase {...props}>
+        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+        <path d="m15 5 4 4" />
+      </IconBase>
+    );
+
+    const Trash2 = (props) => (
+      <IconBase {...props}>
+        <path d="M3 6h18" />
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        <line x1="10" x2="10" y1="11" y2="17" />
+        <line x1="14" x2="14" y1="11" y2="17" />
+      </IconBase>
+    );
+
+    const X = (props) => (
+      <IconBase {...props}>
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </IconBase>
+    );
+
+    const Delete = (props) => (
+      <IconBase {...props}>
+        <path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />
+        <path d="m12 9 6 6" />
+        <path d="m18 9-6 6" />
+      </IconBase>
+    );
+
+    const ChevronLeft = (props) => (
+      <IconBase {...props}>
+        <path d="m15 18-6-6 6-6" />
+      </IconBase>
+    );
+
+    const ChevronRight = (props) => (
+      <IconBase {...props}>
+        <path d="m9 18 6-6-6-6" />
+      </IconBase>
+    );
+
+    const Download = (props) => (
+      <IconBase {...props}>
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" x2="12" y1="15" y2="3" />
+      </IconBase>
+    );
+
+    const Upload = (props) => (
+      <IconBase {...props}>
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" x2="12" y1="3" y2="15" />
+      </IconBase>
+    );
+
+    const Search = (props) => (
+      <IconBase {...props}>
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </IconBase>
+    );
+
+    const Calendar = (props) => (
+      <IconBase {...props}>
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+      </IconBase>
+    );
+
+    const FileSpreadsheet = (props) => (
+      <IconBase {...props}>
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+        <path d="M8 13h2" />
+        <path d="M14 13h2" />
+        <path d="M8 17h2" />
+        <path d="M14 17h2" />
+      </IconBase>
+    );
+
+    const ShieldCheck = (props) => (
+      <IconBase {...props}>
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </IconBase>
+    );
+
+    const AlertCircle = (props) => (
+      <IconBase {...props}>
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" x2="12" y1="8" y2="12" />
+        <line x1="12" x2="12.01" y1="16" y2="16" />
+      </IconBase>
+    );
+
+    // ============================================================
+    // CONSTANTES Y CONFIGURACIÓN
+    // ============================================================
+    const STORAGE_KEY_V1 = 'mis_cuentas_soles_v1';
+    const STORAGE_KEY_V2 = 'mis_cuentas_soles_v2';
+
+    const ACCOUNT_CHIPS = ['BCP', 'BBVA', 'Interbank', 'Scotiabank', 'Yape/Plin', 'Efectivo'];
+
+    const INCOME_CATEGORIES = [
+      { id: 'Fijo', label: 'Fijo' },
+      { id: 'Variable', label: 'Variable' },
+      { id: 'Intereses', label: 'Intereses' },
+      { id: 'Otros', label: 'Otros' }
+    ];
+
+    const EXPENSE_CATEGORIES = [
+      { id: 'Pasajes', label: 'Pasajes' },
+      { id: 'Alimentación', label: 'Alimentación' },
+      { id: 'Servicios/Fijos', label: 'Servicios/Fijos' },
+      { id: 'Salud', label: 'Salud' },
+      { id: 'Otros', label: 'Otros' }
+    ];
+
+    const FREQUENCY_OPTIONS = [
+      { id: 'once', label: 'Única vez' },
+      { id: 'weekly', label: 'Semanal' },
+      { id: 'biweekly', label: 'Quincenal' },
+      { id: 'monthly', label: 'Mensual' }
+    ];
+
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    // ============================================================
+    // UTILIDADES DE FECHA LOCAL (SIN DESFASE UTC) Y ARITMÉTICA EXACTA
+    // ============================================================
+    function getTodayLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getYesterdayLocal() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysLocal(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function advanceDateByFrequency(dateStr, frequency) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (frequency === 'weekly') {
+        dt.setDate(dt.getDate() + 7);
+      } else if (frequency === 'biweekly') {
+        dt.setDate(dt.getDate() + 15);
+      } else if (frequency === 'monthly') {
+        const targetDay = d;
+        dt.setMonth(dt.getMonth() + 1);
+        if (dt.getDate() !== targetDay) {
+          dt.setDate(0);
+        }
+      }
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateDisplay(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '—';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatSoles(cents) {
+      const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+      const sign = safe < 0 ? '-' : '';
+      const absVal = Math.abs(safe) / 100;
+      return `${sign}S/ ${absVal.toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function parseAmountStringToCents(raw) {
+      if (!raw) return 0;
+      const cleaned = String(raw).trim().replace(',', '.');
+      if (!cleaned || !/^\d+(\.\d{0,2})?$/.test(cleaned)) return 0;
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? Math.round(num * 100) : 0;
+    }
+
+    function centsToEditableString(cents) {
+      const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+      if (safe === 0) return '';
+      return (safe / 100).toFixed(2);
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    // ============================================================
+    // PERSISTENCIA Y MIGRACIÓN V1 -> V2
+    // ============================================================
+    function normalizeLoadedData(parsed) {
+      const accounts = Array.isArray(parsed?.accounts) ? parsed.accounts : [];
+      const transactions = Array.isArray(parsed?.transactions) ? parsed.transactions : [];
+      const reminders = Array.isArray(parsed?.reminders) ? parsed.reminders : [];
+
+      const normAccounts = accounts
+        .filter((a) => a && a.id && a.name)
+        .map((a) => ({
+          id: String(a.id),
+          name: String(a.name).trim(),
+          initialCents: Number.isFinite(a.initialCents)
+            ? Math.round(a.initialCents)
+            : Math.round((Number(a.initialBalance) || 0) * 100),
+          createdAt: a.createdAt || Date.now()
+        }));
+
+      const normTransactions = transactions
+        .filter((t) => t && t.id && t.type && t.accountId)
+        .map((t) => ({
+          id: String(t.id),
+          type: ['income', 'expense', 'transfer'].includes(t.type) ? t.type : 'expense',
+          amountCents: Number.isFinite(t.amountCents)
+            ? Math.round(t.amountCents)
+            : Math.round((Number(t.amount) || 0) * 100),
+          accountId: String(t.accountId),
+          toAccountId: t.toAccountId ? String(t.toAccountId) : null,
+          category: t.category ? String(t.category) : 'Otros',
+          description: t.description ? String(t.description) : '',
+          date: t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : getTodayLocal(),
+          createdAt: t.createdAt || Date.now()
+        }));
+
+      const normReminders = reminders
+        .filter((r) => r && r.id && r.type && r.accountId)
+        .map((r) => {
+          const amountCents = Number.isFinite(r.amountCents)
+            ? Math.round(r.amountCents)
+            : Math.round((Number(r.amount) || 0) * 100);
+          const isVariableAmount = typeof r.isVariableAmount === 'boolean' ? r.isVariableAmount : amountCents <= 0;
+          return {
+            id: String(r.id),
+            type: r.type === 'income' ? 'income' : 'expense',
+            amountCents: isVariableAmount ? 0 : amountCents,
+            isVariableAmount,
+            accountId: String(r.accountId),
+            category: r.category ? String(r.category) : 'Otros',
+            frequency: ['once', 'weekly', 'biweekly', 'monthly'].includes(r.frequency) ? r.frequency : 'once',
+            dueDate: r.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(r.dueDate) ? r.dueDate : getTodayLocal(),
+            description: r.description ? String(r.description) : '',
+            status: r.status === 'done' || r.completed ? 'done' : 'pending',
+            completedDate: r.completedDate || null
+          };
+        });
+
+      return {
+        accounts: normAccounts,
+        transactions: normTransactions,
+        reminders: normReminders,
+        lastBackupDate: parsed?.lastBackupDate || null,
+        lastUsedAccountId: parsed?.lastUsedAccountId ? String(parsed.lastUsedAccountId) : null
+      };
+    }
+
+    function loadInitialData() {
+      try {
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) {
+          return normalizeLoadedData(JSON.parse(rawV2));
+        }
+        const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (rawV1) {
+          const migrated = normalizeLoadedData(JSON.parse(rawV1));
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch (e) {
+        // Iniciar limpio si falla la lectura
+      }
+      return {
+        accounts: [],
+        transactions: [],
+        reminders: [],
+        lastBackupDate: null,
+        lastUsedAccountId: null
+      };
+    }
+
+    function saveDataToStorage(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(data));
+      } catch (e) {
+        // Ignorar errores de cuota
+      }
+    }
+
+    // ============================================================
+    // COMPONENTE: TECLADO NUMÉRICO PROPIO GRANDE
+    // ============================================================
+    function CustomKeypad({ valueStr, onChange }) {
+      const handleInput = (token) => {
+        if (token === '.' || token === ',') {
+          if (valueStr.includes('.')) return;
+          onChange(valueStr === '' ? '0.' : valueStr + '.');
+          return;
+        }
+        if (token === '00') {
+          if (valueStr === '' || valueStr === '0') {
+            onChange('0');
+            return;
+          }
+          if (valueStr.includes('.')) {
+            const [, dec] = valueStr.split('.');
+            if (dec.length >= 2) return;
+            if (dec.length === 1) {
+              onChange(valueStr + '0');
+              return;
+            }
+          }
+          if (valueStr.replace('.', '').length >= 8) return;
+          onChange(valueStr + '00');
+          return;
+        }
+        if (valueStr.includes('.')) {
+          const [, dec] = valueStr.split('.');
+          if (dec.length >= 2) return;
+          onChange(valueStr + token);
+          return;
+        }
+        if (valueStr === '0') {
+          onChange(token);
+          return;
+        }
+        if (valueStr.replace('.', '').length >= 9) return;
+        onChange(valueStr + token);
+      };
+
+      const handleBackspace = () => {
+        onChange(valueStr.slice(0, -1));
+      };
+
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '00'];
+
+      return (
+        <div className="space-y-2.5 w-full select-none">
+          <div className="grid grid-cols-3 gap-2.5 w-full">
+            {keys.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleInput(key)}
+                className="min-h-[58px] rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.97] text-slate-900 text-2xl font-bold shadow-sm border border-slate-200 transition-all"
+              >
+                {key === '.' ? '. / ,' : key}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 text-base font-bold border border-slate-300 flex items-center justify-center gap-1.5"
+            >
+              <X className="w-5 h-5" />
+              Limpiar
+            </button>
+            <button
+              type="button"
+              onClick={handleBackspace}
+              aria-label="Borrar dígito"
+              className="min-h-[52px] rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-[0.98] text-slate-900 text-base font-bold border border-slate-300 flex items-center justify-center gap-1.5"
+            >
+              <Delete className="w-6 h-6" />
+              Borrar
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // COMPONENTE PRINCIPAL: APP
+    // ============================================================
+    function App() {
+      const initialData = useMemo(() => loadInitialData(), []);
+      const [accounts, setAccounts] = useState(initialData.accounts);
+      const [transactions, setTransactions] = useState(initialData.transactions);
+      const [reminders, setReminders] = useState(initialData.reminders);
+      const [lastBackupDate, setLastBackupDate] = useState(initialData.lastBackupDate);
+      const [lastUsedAccountId, setLastUsedAccountId] = useState(initialData.lastUsedAccountId);
+
+      const [activeTab, setActiveTab] = useState('inicio');
+      const [summaryMode, setSummaryMode] = useState('month');
+      const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+      const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth());
+
+      // Filtros historial
+      const [showHistoryModal, setShowHistoryModal] = useState(false);
+      const [histFilterType, setHistFilterType] = useState('all');
+      const [histFilterAccount, setHistFilterAccount] = useState('all');
+      const [histSearch, setHistSearch] = useState('');
+
+      // Modales
+      const [accountModal, setAccountModal] = useState({ open: false, editing: null });
+      const [confirmModal, setConfirmModal] = useState(null);
+      const [postponeModal, setPostponeModal] = useState(null);
+      const [registerAmountModal, setRegisterAmountModal] = useState(null);
+      const [importPreviewModal, setImportPreviewModal] = useState(null);
+      const [toast, setToast] = useState(null);
+
+      // Asistentes paso a paso
+      const [txWizard, setTxWizard] = useState(null);
+      const [remWizard, setRemWizard] = useState(null);
+
+      const fileInputRef = useRef(null);
+      const todayStr = getTodayLocal();
+
+      useEffect(() => {
+        saveDataToStorage({ accounts, transactions, reminders, lastBackupDate, lastUsedAccountId });
+      }, [accounts, transactions, reminders, lastBackupDate, lastUsedAccountId]);
+
+      const showToast = (message, tone = 'success') => {
+        setToast({ message, tone });
+        setTimeout(() => {
+          setToast((prev) => (prev && prev.message === message ? null : prev));
+        }, 3200);
+      };
+
+      const accountMap = useMemo(() => {
+        const m = {};
+        for (const a of accounts) m[a.id] = a;
+        return m;
+      }, [accounts]);
+
+      const sortedAccountsForSelection = useMemo(() => {
+        if (!lastUsedAccountId) return accounts;
+        if (!accounts.some((a) => a.id === lastUsedAccountId)) return accounts;
+        return [...accounts].sort((a, b) => {
+          if (a.id === lastUsedAccountId) return -1;
+          if (b.id === lastUsedAccountId) return 1;
+          return 0;
+        });
+      }, [accounts, lastUsedAccountId]);
+
+      const accountBalances = useMemo(() => {
+        const map = {};
+        for (const acc of accounts) {
+          map[acc.id] = {
+            initialCents: acc.initialCents,
+            incomeCents: 0,
+            expenseCents: 0,
+            transferOutCents: 0,
+            transferInCents: 0,
+            currentCents: acc.initialCents
+          };
+        }
+        for (const tx of transactions) {
+          if (tx.type === 'income' && map[tx.accountId]) {
+            map[tx.accountId].incomeCents += tx.amountCents;
+          } else if (tx.type === 'expense' && map[tx.accountId]) {
+            map[tx.accountId].expenseCents += tx.amountCents;
+          } else if (tx.type === 'transfer') {
+            if (map[tx.accountId]) map[tx.accountId].transferOutCents += tx.amountCents;
+            if (tx.toAccountId && map[tx.toAccountId]) map[tx.toAccountId].transferInCents += tx.amountCents;
+          }
+        }
+        for (const id of Object.keys(map)) {
+          const b = map[id];
+          b.currentCents = b.initialCents + b.incomeCents - b.expenseCents - b.transferOutCents + b.transferInCents;
+        }
+        return map;
+      }, [accounts, transactions]);
+
+      const totalConsolidatedCents = useMemo(() => {
+        return Object.values(accountBalances).reduce((sum, b) => sum + b.currentCents, 0);
+      }, [accountBalances]);
+
+      const pendingReminders = useMemo(() => {
+        return reminders
+          .filter((r) => r.status === 'pending')
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      }, [reminders]);
+
+      const dueOrOverdueReminders = useMemo(() => {
+        return pendingReminders.filter((r) => r.dueDate <= todayStr);
+      }, [pendingReminders, todayStr]);
+
+      const upcomingReminders = useMemo(() => {
+        return pendingReminders.filter((r) => r.dueDate > todayStr);
+      }, [pendingReminders, todayStr]);
+
+      const sortedTransactions = useMemo(() => {
+        return [...transactions].sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      }, [transactions]);
+
+      const recentThreeTransactions = sortedTransactions.slice(0, 3);
+
+      // ============================================================
+      // RESUMEN MENSUAL Y ANUAL CON ARRASTRE AUTOMÁTICO
+      // ============================================================
+      const periodSummary = useMemo(() => {
+        const startDate =
+          summaryMode === 'month'
+            ? `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-01`
+            : `${selectedYear}-01-01`;
+        const endDate =
+          summaryMode === 'month'
+            ? `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(
+                new Date(selectedYear, selectedMonth + 1, 0).getDate()
+              ).padStart(2, '0')}`
+            : `${selectedYear}-12-31`;
+
+        let openingCents = accounts.reduce((sum, a) => sum + a.initialCents, 0);
+        let incomeCents = 0;
+        let expenseCents = 0;
+        const perAccountOpening = {};
+        const perAccountEnding = {};
+        for (const a of accounts) {
+          perAccountOpening[a.id] = a.initialCents;
+          perAccountEnding[a.id] = a.initialCents;
+        }
+
+        const monthlyBreakdown = Array.from({ length: 12 }, (_, idx) => ({
+          monthIndex: idx,
+          label: MONTH_NAMES[idx],
+          incomeCents: 0,
+          expenseCents: 0,
+          netCents: 0
+        }));
+
+        for (const tx of transactions) {
+          if (tx.date < startDate) {
+            if (tx.type === 'income') {
+              openingCents += tx.amountCents;
+              if (perAccountOpening[tx.accountId] !== undefined) perAccountOpening[tx.accountId] += tx.amountCents;
+              if (perAccountEnding[tx.accountId] !== undefined) perAccountEnding[tx.accountId] += tx.amountCents;
+            } else if (tx.type === 'expense') {
+              openingCents -= tx.amountCents;
+              if (perAccountOpening[tx.accountId] !== undefined) perAccountOpening[tx.accountId] -= tx.amountCents;
+              if (perAccountEnding[tx.accountId] !== undefined) perAccountEnding[tx.accountId] -= tx.amountCents;
+            } else if (tx.type === 'transfer') {
+              if (perAccountOpening[tx.accountId] !== undefined) perAccountOpening[tx.accountId] -= tx.amountCents;
+              if (tx.toAccountId && perAccountOpening[tx.toAccountId] !== undefined) perAccountOpening[tx.toAccountId] += tx.amountCents;
+              if (perAccountEnding[tx.accountId] !== undefined) perAccountEnding[tx.accountId] -= tx.amountCents;
+              if (tx.toAccountId && perAccountEnding[tx.toAccountId] !== undefined) perAccountEnding[tx.toAccountId] += tx.amountCents;
+            }
+          } else if (tx.date >= startDate && tx.date <= endDate) {
+            const mIdx = parseInt(tx.date.slice(5, 7), 10) - 1;
+            if (tx.type === 'income') {
+              incomeCents += tx.amountCents;
+              if (perAccountEnding[tx.accountId] !== undefined) perAccountEnding[tx.accountId] += tx.amountCents;
+              if (summaryMode === 'year' && monthlyBreakdown[mIdx]) {
+                monthlyBreakdown[mIdx].incomeCents += tx.amountCents;
+              }
+            } else if (tx.type === 'expense') {
+              expenseCents += tx.amountCents;
+              if (perAccountEnding[tx.accountId] !== undefined) perAccountEnding[tx.accountId] -= tx.amountCents;
+              if (summaryMode === 'year' && monthlyBreakdown[mIdx]) {
+                monthlyBreakdown[mIdx].expenseCents += tx.amountCents;
+              }
+            } else if (tx.type === 'transfer') {
+              if (perAccountEnding[tx.accountId] !== undefined) perAccountEnding[tx.accountId] -= tx.amountCents;
+              if (tx.toAccountId && perAccountEnding[tx.toAccountId] !== undefined) perAccountEnding[tx.toAccountId] += tx.amountCents;
+            }
+          }
+        }
+
+        for (const mb of monthlyBreakdown) {
+          mb.netCents = mb.incomeCents - mb.expenseCents;
+        }
+
+        const netCents = incomeCents - expenseCents;
+        const closingCents = openingCents + netCents;
+
+        return {
+          openingCents,
+          incomeCents,
+          expenseCents,
+          netCents,
+          closingCents,
+          perAccountEnding,
+          monthlyBreakdown
+        };
+      }, [accounts, transactions, summaryMode, selectedYear, selectedMonth]);
+
+      const filteredHistory = useMemo(() => {
+        const q = histSearch.trim().toLowerCase();
+        return sortedTransactions.filter((tx) => {
+          if (histFilterType !== 'all' && tx.type !== histFilterType) return false;
+          if (histFilterAccount !== 'all' && tx.accountId !== histFilterAccount && tx.toAccountId !== histFilterAccount) {
+            return false;
+          }
+          if (q) {
+            const hay = `${tx.description || ''} ${tx.category || ''} ${accountMap[tx.accountId]?.name || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }, [sortedTransactions, histFilterType, histFilterAccount, histSearch, accountMap]);
+
+      // ============================================================
+      // ACCIONES DE CUENTAS
+      // ============================================================
+      const openCreateAccountModal = () => setAccountModal({ open: true, editing: null });
+      const openEditAccountModal = (acc) => setAccountModal({ open: true, editing: acc });
+
+      const handleSaveAccount = (name, initialCents, editingId) => {
+        if (editingId) {
+          setAccounts((prev) =>
+            prev.map((a) => (a.id === editingId ? { ...a, name: name.trim(), initialCents } : a))
+          );
+          showToast('Cuenta actualizada');
+        } else {
+          const newAcc = {
+            id: generateId('acc'),
+            name: name.trim(),
+            initialCents,
+            createdAt: Date.now()
+          };
+          setAccounts((prev) => [...prev, newAcc]);
+          setLastUsedAccountId(newAcc.id);
+          showToast(`Cuenta "${newAcc.name}" creada`);
+        }
+        setAccountModal({ open: false, editing: null });
+      };
+
+      const requestDeleteAccount = (acc) => {
+        const linkedTx = transactions.filter((t) => t.accountId === acc.id || t.toAccountId === acc.id).length;
+        const linkedRem = reminders.filter((r) => r.accountId === acc.id).length;
+        setConfirmModal({
+          title: `¿Eliminar "${acc.name}"?`,
+          details:
+            linkedTx > 0 || linkedRem > 0
+              ? `Esta cuenta tiene ${linkedTx} movimiento(s) y ${linkedRem} recordatorio(s) vinculados. Si la eliminas, también se borrarán esos registros para mantener los saldos exactos.`
+              : `Saldo actual: ${formatSoles(accountBalances[acc.id]?.currentCents || 0)}. Esta acción no se puede deshacer.`,
+          confirmText: 'Sí, eliminar',
+          cancelText: 'No, volver',
+          tone: 'danger',
+          onConfirm: () => {
+            setAccounts((prev) => prev.filter((a) => a.id !== acc.id));
+            setTransactions((prev) => prev.filter((t) => t.accountId !== acc.id && t.toAccountId !== acc.id));
+            setReminders((prev) => prev.filter((r) => r.accountId !== acc.id));
+            if (lastUsedAccountId === acc.id) setLastUsedAccountId(null);
+            setConfirmModal(null);
+            showToast(`Cuenta "${acc.name}" eliminada`, 'info');
+          }
+        });
+      };
+
+      // ============================================================
+      // ACCIONES DE MOVIMIENTOS Y ASISTENTE
+      // ============================================================
+      const getTxSteps = (type) => {
+        if (type === 'transfer') {
+          const steps = ['amount', 'account'];
+          if (accounts.length > 2) steps.push('toAccount');
+          steps.push('details');
+          return steps;
+        }
+        const steps = ['amount'];
+        if (accounts.length > 1) steps.push('account');
+        steps.push('category', 'details');
+        return steps;
+      };
+
+      const openNewTxWizard = (type) => {
+        if (accounts.length === 0) {
+          setTxWizard({ blocked: 'need_one_account', type });
+          return;
+        }
+        if (type === 'transfer' && accounts.length < 2) {
+          setTxWizard({ blocked: 'need_two_accounts', type });
+          return;
+        }
+        const ordered = sortedAccountsForSelection;
+        const defaultFrom = ordered[0].id;
+        const defaultTo = ordered.length === 2 ? ordered[1].id : '';
+        setTxWizard({
+          blocked: null,
+          mode: 'create',
+          editingId: null,
+          type,
+          stepIndex: 0,
+          amountStr: '',
+          accountId: defaultFrom,
+          toAccountId: type === 'transfer' ? defaultTo : '',
+          category: '',
+          date: todayStr,
+          description: '',
+          showCustomDate: false,
+          savedTx: null
+        });
+      };
+
+      const openEditTxWizard = (tx) => {
+        setTxWizard({
+          blocked: null,
+          mode: 'edit',
+          editingId: tx.id,
+          type: tx.type,
+          stepIndex: 0,
+          amountStr: centsToEditableString(tx.amountCents),
+          accountId: tx.accountId,
+          toAccountId: tx.toAccountId || '',
+          category: tx.category || 'Otros',
+          date: tx.date,
+          description: tx.description || '',
+          showCustomDate: tx.date !== todayStr && tx.date !== getYesterdayLocal(),
+          savedTx: null
+        });
+      };
+
+      const requestDeleteTransaction = (tx, onAfterDelete = null) => {
+        const typeLabel = tx.type === 'income' ? 'Ingreso' : tx.type === 'expense' ? 'Egreso' : 'Transferencia';
+        const accInfo =
+          tx.type === 'transfer'
+            ? `${accountMap[tx.accountId]?.name || '—'} → ${accountMap[tx.toAccountId]?.name || '—'}`
+            : `${accountMap[tx.accountId]?.name || '—'} · ${tx.category}`;
+        setConfirmModal({
+          title: `¿Anular este ${typeLabel.toLowerCase()}?`,
+          details: `${typeLabel} de ${formatSoles(tx.amountCents)}\n${accInfo}\nFecha: ${formatDateDisplay(tx.date)}${tx.description ? `\nGlosa: ${tx.description}` : ''}`,
+          confirmText: 'Sí, eliminar',
+          cancelText: 'No, volver',
+          tone: 'danger',
+          onConfirm: () => {
+            setTransactions((prev) => prev.filter((item) => item.id !== tx.id));
+            setConfirmModal(null);
+            showToast('Registro anulado correctamente', 'info');
+            if (onAfterDelete) onAfterDelete();
+          }
+        });
+      };
+
+      // ============================================================
+      // ACCIONES DE RECORDATORIOS
+      // ============================================================
+      const openNewRemWizard = () => {
+        if (accounts.length === 0) {
+          showToast('Primero crea una cuenta para agendar recordatorios', 'info');
+          setActiveTab('cuentas');
+          return;
+        }
+        const ordered = sortedAccountsForSelection;
+        setRemWizard({
+          mode: 'create',
+          editingId: null,
+          stepIndex: 0,
+          type: 'expense',
+          amountStr: '',
+          accountId: ordered[0].id,
+          category: '',
+          frequency: 'monthly',
+          dueDate: todayStr,
+          description: ''
+        });
+      };
+
+      const openEditRemWizard = (rem) => {
+        setRemWizard({
+          mode: 'edit',
+          editingId: rem.id,
+          stepIndex: 0,
+          type: rem.type,
+          amountStr: rem.isVariableAmount ? '' : centsToEditableString(rem.amountCents),
+          accountId: rem.accountId,
+          category: rem.category || 'Otros',
+          frequency: rem.frequency || 'once',
+          dueDate: rem.dueDate,
+          description: rem.description || ''
+        });
+      };
+
+      const handleRegisterReminder = (rem, overrideAmountCents = null) => {
+        const finalCents = overrideAmountCents !== null ? overrideAmountCents : rem.amountCents;
+        if (!Number.isFinite(finalCents) || finalCents <= 0) {
+          setRegisterAmountModal(rem);
+          return;
+        }
+        const newTx = {
+          id: generateId('tx'),
+          type: rem.type,
+          amountCents: finalCents,
+          accountId: rem.accountId,
+          toAccountId: null,
+          category: rem.category || 'Otros',
+          description: rem.description || (rem.type === 'income' ? 'Cobro programado' : 'Pago programado'),
+          date: todayStr,
+          createdAt: Date.now()
+        };
+        setTransactions((prev) => [newTx, ...prev]);
+        setLastUsedAccountId(rem.accountId);
+
+        if (rem.frequency === 'once') {
+          setReminders((prev) =>
+            prev.map((r) =>
+              r.id === rem.id
+                ? { ...r, status: 'done', completedDate: todayStr, amountCents: finalCents }
+                : r
+            )
+          );
+          showToast(`Registrado ${formatSoles(finalCents)} en ${accountMap[rem.accountId]?.name || 'tu cuenta'}`);
+        } else {
+          const nextDate = advanceDateByFrequency(rem.dueDate, rem.frequency);
+          setReminders((prev) =>
+            prev.map((r) => (r.id === rem.id ? { ...r, dueDate: nextDate } : r))
+          );
+          showToast(`Registrado ${formatSoles(finalCents)}. Próximo: ${formatDateDisplay(nextDate)}`);
+        }
+        setRegisterAmountModal(null);
+      };
+
+      const handlePostponeReminder = (rem, newDate) => {
+        setReminders((prev) => prev.map((r) => (r.id === rem.id ? { ...r, dueDate: newDate } : r)));
+        setPostponeModal(null);
+        showToast(`Pospuesto para el ${formatDateDisplay(newDate)}`, 'info');
+      };
+
+      const requestDeleteReminder = (rem) => {
+        const label = rem.type === 'income' ? 'Cuenta por cobrar' : 'Cuenta por pagar';
+        const amountLine = rem.isVariableAmount || rem.amountCents <= 0 ? 'Monto por confirmar' : formatSoles(rem.amountCents);
+        setConfirmModal({
+          title: '¿Eliminar recordatorio?',
+          details: `${label} (${amountLine})\n${accountMap[rem.accountId]?.name || '—'} · ${rem.category}\nVence: ${formatDateDisplay(rem.dueDate)}${rem.description ? `\nGlosa: ${rem.description}` : ''}`,
+          confirmText: 'Sí, eliminar',
+          cancelText: 'No, volver',
+          tone: 'danger',
+          onConfirm: () => {
+            setReminders((prev) => prev.filter((r) => r.id !== rem.id));
+            setConfirmModal(null);
+            showToast('Recordatorio eliminado', 'info');
+          }
+        });
+      };
+
+      // ============================================================
+      // EXPORTAR CSV/EXCEL Y COPIA DE SEGURIDAD JSON (EXPORTAR/IMPORTAR)
+      // ============================================================
+      const handleExportCSV = () => {
+        const header = ['Fecha', 'Tipo', 'Cuenta', 'Cuenta Destino', 'Categoría', 'Glosa', 'Monto (S/)'];
+        const rows = sortedTransactions.map((tx) => {
+          const typeLabel = tx.type === 'income' ? 'Ingreso' : tx.type === 'expense' ? 'Egreso' : 'Transferencia';
+          const accName = accountMap[tx.accountId]?.name || '';
+          const destName = tx.toAccountId ? accountMap[tx.toAccountId]?.name || '' : '';
+          const amountNum = (tx.amountCents / 100).toFixed(2);
+          const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          return [
+            escape(formatDateDisplay(tx.date)),
+            escape(typeLabel),
+            escape(accName),
+            escape(destName),
+            escape(tx.category || ''),
+            escape(tx.description || ''),
+            escape(amountNum)
+          ].join(',');
+        });
+        const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `MisCuentas_${todayStr}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Archivo CSV/Excel descargado');
+      };
+
+      const handleExportJSON = () => {
+        const backup = {
+          app: 'Mis Cuentas',
+          version: 2,
+          exportedAt: todayStr,
+          accounts,
+          transactions,
+          reminders,
+          lastUsedAccountId
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Copia_MisCuentas_${todayStr}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setLastBackupDate(todayStr);
+        showToast('Copia de seguridad guardada');
+      };
+
+      const handleSelectImportFile = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed?.accounts)) {
+              showToast('El archivo no es una copia válida', 'error');
+              return;
+            }
+            setImportPreviewModal(normalizeLoadedData(parsed));
+          } catch (err) {
+            showToast('No se pudo leer el archivo JSON', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      const confirmImportData = () => {
+        if (!importPreviewModal) return;
+        setAccounts(importPreviewModal.accounts);
+        setTransactions(importPreviewModal.transactions);
+        setReminders(importPreviewModal.reminders);
+        setLastUsedAccountId(importPreviewModal.lastUsedAccountId || null);
+        setLastBackupDate(todayStr);
+        setImportPreviewModal(null);
+        showToast('Copia restaurada correctamente');
+      };
+
+      // ============================================================
+      // RENDERIZADO PRINCIPAL
+      // ============================================================
+      return (
+        <div className="min-h-screen bg-[#F6F7F4] text-slate-900 flex justify-center font-sans">
+          <div className="w-full max-w-md min-h-screen flex flex-col pb-24">
+            {/* Toast flotante */}
+            {toast && (
+              <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-sm">
+                <div
+                  className={`rounded-2xl px-4 py-3.5 shadow-lg font-bold text-base flex items-center gap-2.5 text-white ${
+                    toast.tone === 'error'
+                      ? 'bg-rose-700'
+                      : toast.tone === 'info'
+                      ? 'bg-slate-800'
+                      : 'bg-emerald-700'
+                  }`}
+                >
+                  <Check className="w-5 h-5 shrink-0" />
+                  <span>{toast.message}</span>
+                </div>
+              </div>
+            )}
+
+            {/* ================= CONTENIDO POR PESTAÑA ================= */}
+            <main className="flex-1 px-4 pt-5 pb-6 space-y-5">
+              {/* ---------- PESTAÑA: INICIO ---------- */}
+              {activeTab === 'inicio' && (
+                <>
+                  <header className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-2xl font-extrabold text-slate-900">Mis Cuentas</h1>
+                      <p className="text-sm font-medium text-slate-600">{formatDateDisplay(todayStr)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowHistoryModal(true)}
+                      className="min-h-[46px] px-3.5 rounded-2xl bg-white border border-slate-300 text-slate-800 font-bold text-sm shadow-sm"
+                    >
+                      Historial
+                    </button>
+                  </header>
+
+                  {accounts.length === 0 ? (
+                    <section className="bg-white rounded-3xl p-6 border-2 border-dashed border-emerald-400 text-center space-y-4 shadow-sm">
+                      <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                        <Wallet className="w-8 h-8" />
+                      </div>
+                      <div className="space-y-1">
+                        <h2 className="text-xl font-bold text-slate-900">Empiece creando su primera cuenta</h2>
+                        <p className="text-base text-slate-600">
+                          Por ejemplo: Efectivo, BCP, BBVA o Yape/Plin.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={openCreateAccountModal}
+                        className="w-full min-h-[60px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-lg font-bold flex items-center justify-center gap-2 shadow-sm"
+                      >
+                        <Plus className="w-6 h-6" />
+                        Crear primera cuenta
+                      </button>
+                    </section>
+                  ) : (
+                    <>
+                      {/* Saldo total consolidado */}
+                      <section
+                        onClick={() => setActiveTab('cuentas')}
+                        className="bg-emerald-800 text-white rounded-3xl p-5 shadow-md cursor-pointer active:scale-[0.99] transition-transform"
+                      >
+                        <p className="text-sm font-semibold text-emerald-100">Saldo total consolidado</p>
+                        <p className="text-4xl font-extrabold tabular-nums mt-1">
+                          {formatSoles(totalConsolidatedCents)}
+                        </p>
+                        <p className="text-sm text-emerald-100 mt-2">
+                          {accounts.length} {accounts.length === 1 ? 'cuenta activa' : 'cuentas activas'} · Toca para ver detalle
+                        </p>
+                      </section>
+
+                      {/* Alertas de vencimientos del día o vencidos */}
+                      {dueOrOverdueReminders.length > 0 && (
+                        <section className="space-y-3">
+                          {dueOrOverdueReminders.map((rem) => {
+                            const isOverdue = rem.dueDate < todayStr;
+                            const isReceivable = rem.type === 'income';
+                            const isVariable = rem.isVariableAmount || rem.amountCents <= 0;
+                            return (
+                              <div
+                                key={rem.id}
+                                className="bg-amber-50 border-2 border-amber-400 rounded-3xl p-4 shadow-sm space-y-3"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white">
+                                        {isReceivable ? 'Cuenta por cobrar' : 'Cuenta por pagar'}
+                                      </span>
+                                      <span
+                                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                          isOverdue ? 'bg-rose-700 text-white' : 'bg-amber-200 text-amber-950'
+                                        }`}
+                                      >
+                                        {isOverdue ? 'Vencido' : 'Vence hoy'}
+                                      </span>
+                                    </div>
+                                    <p className="text-lg font-bold text-slate-900">
+                                      {rem.description || rem.category}
+                                    </p>
+                                    <p className="text-sm font-medium text-slate-700">
+                                      {accountMap[rem.accountId]?.name || 'Cuenta'} · {formatDateDisplay(rem.dueDate)}
+                                    </p>
+                                  </div>
+                                  {isVariable ? (
+                                    <span className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-amber-200 text-amber-950 text-center shrink-0 leading-tight">
+                                      Monto por<br />confirmar
+                                    </span>
+                                  ) : (
+                                    <p
+                                      className={`text-xl font-extrabold tabular-nums shrink-0 ${
+                                        isReceivable ? 'text-emerald-700' : 'text-rose-700'
+                                      }`}
+                                    >
+                                      {formatSoles(rem.amountCents)}
+                                    </p>
+                                  )}
+                                </div>
+                                {isVariable ? (
+                                  <div className="space-y-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setRegisterAmountModal(rem)}
+                                      className="w-full min-h-[56px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base flex items-center justify-center gap-1.5"
+                                    >
+                                      <Check className="w-5 h-5" />
+                                      Ingresar monto y registrar ✓
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setPostponeModal(rem)}
+                                      className="w-full min-h-[52px] rounded-2xl bg-white hover:bg-amber-100 text-slate-900 border-2 border-amber-500 font-bold text-base flex items-center justify-center gap-1.5"
+                                    >
+                                      <Clock className="w-5 h-5" />
+                                      Posponer
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2">
+                                    <div className="grid grid-cols-2 gap-2.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRegisterReminder(rem)}
+                                        className="min-h-[54px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base flex items-center justify-center gap-1.5"
+                                      >
+                                        <Check className="w-5 h-5" />
+                                        Registrar ✓
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setPostponeModal(rem)}
+                                        className="min-h-[54px] rounded-2xl bg-white hover:bg-amber-100 text-slate-900 border-2 border-amber-500 font-bold text-base flex items-center justify-center gap-1.5"
+                                      >
+                                        <Clock className="w-5 h-5" />
+                                        Posponer
+                                      </button>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => setRegisterAmountModal(rem)}
+                                      className="w-full min-h-[46px] rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center gap-1.5"
+                                    >
+                                      <Pencil className="w-4 h-4" />
+                                      Editar monto antes de registrar
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </section>
+                      )}
+
+                      {/* 3 Botones grandes de movimiento */}
+                      <section className="space-y-3">
+                        <h2 className="text-base font-bold text-slate-800">Registrar movimiento</h2>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => openNewTxWizard('income')}
+                            className="min-h-[96px] rounded-3xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white p-4 flex flex-col items-center justify-center gap-1.5 shadow-sm transition-all"
+                          >
+                            <Plus className="w-8 h-8" />
+                            <span className="text-lg font-extrabold">Ingreso</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openNewTxWizard('expense')}
+                            className="min-h-[96px] rounded-3xl bg-rose-700 hover:bg-rose-800 active:scale-[0.98] text-white p-4 flex flex-col items-center justify-center gap-1.5 shadow-sm transition-all"
+                          >
+                            <Minus className="w-8 h-8" />
+                            <span className="text-lg font-extrabold">Egreso</span>
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openNewTxWizard('transfer')}
+                          className="w-full min-h-[64px] rounded-3xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] text-white px-4 flex items-center justify-center gap-2.5 shadow-sm transition-all"
+                        >
+                          <ArrowLeftRight className="w-6 h-6" />
+                          <span className="text-lg font-extrabold">Transferencia entre cuentas</span>
+                        </button>
+                      </section>
+
+                      {/* Últimos 3 registros */}
+                      <section className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h2 className="text-base font-bold text-slate-800">Últimos registros</h2>
+                          {sortedTransactions.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setShowHistoryModal(true)}
+                              className="text-sm font-bold text-emerald-800 underline"
+                            >
+                              Ver todo ({sortedTransactions.length})
+                            </button>
+                          )}
+                        </div>
+
+                        {recentThreeTransactions.length === 0 ? (
+                          <div className="bg-white rounded-3xl p-5 border border-slate-200 text-center text-slate-600 text-base">
+                            Aún no hay movimientos registrados.
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5">
+                            {recentThreeTransactions.map((tx) => {
+                              const isIncome = tx.type === 'income';
+                              const isExpense = tx.type === 'expense';
+                              return (
+                                <div
+                                  key={tx.id}
+                                  onClick={() => openEditTxWizard(tx)}
+                                  className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-3 cursor-pointer active:bg-slate-50"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-base font-bold text-slate-900 truncate">
+                                      {tx.description || (tx.type === 'transfer' ? 'Transferencia' : tx.category)}
+                                    </p>
+                                    <p className="text-sm text-slate-600 truncate">
+                                      {tx.type === 'transfer'
+                                        ? `${accountMap[tx.accountId]?.name || '—'} → ${accountMap[tx.toAccountId]?.name || '—'}`
+                                        : `${accountMap[tx.accountId]?.name || '—'} · ${tx.category}`}{' '}
+                                      · {formatDateDisplay(tx.date)}
+                                    </p>
+                                  </div>
+                                  <p
+                                    className={`text-lg font-extrabold tabular-nums shrink-0 ${
+                                      isIncome ? 'text-emerald-700' : isExpense ? 'text-rose-700' : 'text-sky-700'
+                                    }`}
+                                  >
+                                    {isIncome ? '+' : isExpense ? '−' : '⇄'} {formatSoles(tx.amountCents)}
+                                  </p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </section>
+                    </>
+                  )}
+                </>
+              )}
+
+              {/* ---------- PESTAÑA: RECORDATORIOS ---------- */}
+              {activeTab === 'recordatorios' && (
+                <>
+                  <header className="space-y-1">
+                    <h1 className="text-2xl font-extrabold text-slate-900">Recordatorios</h1>
+                    <p className="text-sm font-medium text-slate-600">
+                      Cuentas por pagar y por cobrar programadas
+                    </p>
+                  </header>
+
+                  <button
+                    type="button"
+                    onClick={openNewRemWizard}
+                    className="w-full min-h-[58px] rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-lg font-bold flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <Plus className="w-6 h-6" />
+                    Nuevo recordatorio
+                  </button>
+
+                  {dueOrOverdueReminders.length === 0 && upcomingReminders.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-6 border border-slate-200 text-center space-y-2">
+                      <Bell className="w-10 h-10 text-slate-400 mx-auto" />
+                      <p className="text-base font-bold text-slate-800">No tiene recordatorios pendientes</p>
+                      <p className="text-sm text-slate-600">
+                        Agende recibos de luz, agua, alquiler o cobros mensuales (incluso sin monto fijo).
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-5">
+                      {dueOrOverdueReminders.length > 0 && (
+                        <div className="space-y-2.5">
+                          <h2 className="text-base font-bold text-rose-800">Por atender hoy o vencidos</h2>
+                          {dueOrOverdueReminders.map((rem) => {
+                            const isOverdue = rem.dueDate < todayStr;
+                            const isReceivable = rem.type === 'income';
+                            const isVariable = rem.isVariableAmount || rem.amountCents <= 0;
+                            const freqLabel = FREQUENCY_OPTIONS.find((f) => f.id === rem.frequency)?.label || 'Única vez';
+                            return (
+                              <div
+                                key={rem.id}
+                                className="bg-amber-50 border-2 border-amber-400 rounded-3xl p-4 space-y-3"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="space-y-1">
+                                    <div className="flex flex-wrap gap-1.5">
+                                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white">
+                                        {isReceivable ? 'Por cobrar' : 'Por pagar'}
+                                      </span>
+                                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${isOverdue ? 'bg-rose-700 text-white' : 'bg-amber-200 text-amber-950'}`}>
+                                        {isOverdue ? 'Vencido' : 'Hoy'}
+                                      </span>
+                                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">
+                                        {freqLabel}
+                                      </span>
+                                    </div>
+                                    <p className="text-lg font-bold text-slate-900">{rem.description || rem.category}</p>
+                                    <p className="text-sm font-medium text-slate-700">
+                                      {accountMap[rem.accountId]?.name || '—'} · {formatDateDisplay(rem.dueDate)}
+                                    </p>
+                                  </div>
+                                  {isVariable ? (
+                                    <span className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-amber-200 text-amber-950 text-center shrink-0 leading-tight">
+                                      Monto por<br />confirmar
+                                    </span>
+                                  ) : (
+                                    <p className={`text-xl font-extrabold tabular-nums ${isReceivable ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                      {formatSoles(rem.amountCents)}
+                                    </p>
+                                  )}
+                                </div>
+                                {isVariable ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setRegisterAmountModal(rem)}
+                                    className="w-full min-h-[54px] rounded-xl bg-emerald-700 text-white font-bold text-base"
+                                  >
+                                    Ingresar monto y registrar ✓
+                                  </button>
+                                ) : (
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRegisterReminder(rem)}
+                                      className="min-h-[52px] rounded-xl bg-emerald-700 text-white font-bold text-base"
+                                    >
+                                      Registrar ✓
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setPostponeModal(rem)}
+                                      className="min-h-[52px] rounded-xl bg-white border-2 border-amber-500 text-slate-900 font-bold text-base"
+                                    >
+                                      Posponer
+                                    </button>
+                                  </div>
+                                )}
+                                <div className="grid grid-cols-2 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditRemWizard(rem)}
+                                    className="min-h-[46px] rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-sm flex items-center justify-center gap-1.5"
+                                  >
+                                    <Pencil className="w-4 h-4" /> Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => requestDeleteReminder(rem)}
+                                    className="min-h-[46px] rounded-xl bg-white border border-rose-300 text-rose-700 font-semibold text-sm flex items-center justify-center gap-1.5"
+                                  >
+                                    <Trash2 className="w-4 h-4" /> Eliminar
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {upcomingReminders.length > 0 && (
+                        <div className="space-y-2.5">
+                          <h2 className="text-base font-bold text-slate-800">Próximos</h2>
+                          {upcomingReminders.map((rem) => {
+                            const isReceivable = rem.type === 'income';
+                            const isVariable = rem.isVariableAmount || rem.amountCents <= 0;
+                            const freqLabel = FREQUENCY_OPTIONS.find((f) => f.id === rem.frequency)?.label || 'Única vez';
+                            return (
+                              <div
+                                key={rem.id}
+                                className="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="space-y-1">
+                                    <div className="flex flex-wrap gap-1.5">
+                                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${isReceivable ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`}>
+                                        {isReceivable ? 'Cuenta por cobrar' : 'Cuenta por pagar'}
+                                      </span>
+                                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                                        {freqLabel}
+                                      </span>
+                                    </div>
+                                    <p className="text-lg font-bold text-slate-900">{rem.description || rem.category}</p>
+                                    <p className="text-sm font-medium text-slate-700">
+                                      {accountMap[rem.accountId]?.name || '—'} · Vence {formatDateDisplay(rem.dueDate)}
+                                    </p>
+                                  </div>
+                                  {isVariable ? (
+                                    <span className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-center shrink-0 leading-tight">
+                                      Monto por<br />confirmar
+                                    </span>
+                                  ) : (
+                                    <p className={`text-xl font-extrabold tabular-nums ${isReceivable ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                      {formatSoles(rem.amountCents)}
+                                    </p>
+                                  )}
+                                </div>
+                                <div className="grid grid-cols-3 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => (isVariable ? setRegisterAmountModal(rem) : handleRegisterReminder(rem))}
+                                    className="min-h-[48px] rounded-xl bg-emerald-700 text-white font-bold text-sm"
+                                  >
+                                    Registrar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditRemWizard(rem)}
+                                    className="min-h-[48px] rounded-xl bg-slate-100 text-slate-900 font-bold text-sm"
+                                  >
+                                    Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => requestDeleteReminder(rem)}
+                                    className="min-h-[48px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm"
+                                  >
+                                    Eliminar
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* ---------- PESTAÑA: CUENTAS ---------- */}
+              {activeTab === 'cuentas' && (
+                <>
+                  <header>
+                    <h1 className="text-2xl font-extrabold text-slate-900">Cuentas</h1>
+                  </header>
+
+                  <button
+                    type="button"
+                    onClick={openCreateAccountModal}
+                    className="w-full min-h-[58px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-lg font-bold flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <Plus className="w-6 h-6" />
+                    Nueva cuenta
+                  </button>
+
+                  {accounts.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-6 border border-slate-200 text-center text-slate-600">
+                      Aún no has creado ninguna cuenta.
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {accounts.map((acc) => {
+                        const b = accountBalances[acc.id] || {
+                          initialCents: acc.initialCents,
+                          incomeCents: 0,
+                          expenseCents: 0,
+                          transferOutCents: 0,
+                          transferInCents: 0,
+                          currentCents: acc.initialCents
+                        };
+                        return (
+                          <div key={acc.id} className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Saldo actual</p>
+                                <h2 className="text-xl font-extrabold text-slate-900">{acc.name}</h2>
+                              </div>
+                              <p className="text-2xl font-extrabold tabular-nums text-slate-900">
+                                {formatSoles(b.currentCents)}
+                              </p>
+                            </div>
+
+                            <div className="bg-slate-50 rounded-2xl p-3.5 space-y-1.5 text-sm border border-slate-200">
+                              <div className="flex justify-between">
+                                <span className="text-slate-600">Saldo inicial</span>
+                                <span className="font-bold tabular-nums">{formatSoles(b.initialCents)}</span>
+                              </div>
+                              <div className="flex justify-between text-emerald-700">
+                                <span>+ Ingresos</span>
+                                <span className="font-bold tabular-nums">{formatSoles(b.incomeCents)}</span>
+                              </div>
+                              <div className="flex justify-between text-rose-700">
+                                <span>− Egresos</span>
+                                <span className="font-bold tabular-nums">{formatSoles(b.expenseCents)}</span>
+                              </div>
+                              <div className="flex justify-between text-slate-700">
+                                <span>− Transf. salidas</span>
+                                <span className="font-bold tabular-nums">{formatSoles(b.transferOutCents)}</span>
+                              </div>
+                              <div className="flex justify-between text-slate-700">
+                                <span>+ Transf. entradas</span>
+                                <span className="font-bold tabular-nums">{formatSoles(b.transferInCents)}</span>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditAccountModal(acc)}
+                                className="min-h-[48px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm flex items-center justify-center gap-1.5"
+                              >
+                                <Pencil className="w-4 h-4" /> Editar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => requestDeleteAccount(acc)}
+                                className="min-h-[48px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm flex items-center justify-center gap-1.5"
+                              >
+                                <Trash2 className="w-4 h-4" /> Eliminar
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* ---------- PESTAÑA: RESUMEN ---------- */}
+              {activeTab === 'resumen' && (
+                <>
+                  <header className="space-y-3">
+                    <h1 className="text-2xl font-extrabold text-slate-900">Resumen</h1>
+                    <div className="grid grid-cols-2 gap-2 bg-slate-200 p-1 rounded-2xl">
+                      <button
+                        type="button"
+                        onClick={() => setSummaryMode('month')}
+                        className={`min-h-[44px] rounded-xl font-bold text-base transition-all ${
+                          summaryMode === 'month' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-700'
+                        }`}
+                      >
+                        Por mes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSummaryMode('year')}
+                        className={`min-h-[44px] rounded-xl font-bold text-base transition-all ${
+                          summaryMode === 'year' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-700'
+                        }`}
+                      >
+                        Por año
+                      </button>
+                    </div>
+
+                    {/* Selector de período */}
+                    <div className="flex items-center justify-between bg-white border border-slate-200 rounded-2xl px-2 py-1.5 shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (summaryMode === 'month') {
+                            if (selectedMonth === 0) {
+                              setSelectedMonth(11);
+                              setSelectedYear((y) => y - 1);
+                            } else {
+                              setSelectedMonth((m) => m - 1);
+                            }
+                          } else {
+                            setSelectedYear((y) => y - 1);
+                          }
+                        }}
+                        className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-900"
+                      >
+                        <ChevronLeft className="w-6 h-6" />
+                      </button>
+                      <span className="text-lg font-extrabold text-slate-900">
+                        {summaryMode === 'month' ? `${MONTH_NAMES[selectedMonth]} ${selectedYear}` : `Año ${selectedYear}`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (summaryMode === 'month') {
+                            if (selectedMonth === 11) {
+                              setSelectedMonth(0);
+                              setSelectedYear((y) => y + 1);
+                            } else {
+                              setSelectedMonth((m) => m + 1);
+                            }
+                          } else {
+                            setSelectedYear((y) => y + 1);
+                          }
+                        }}
+                        className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-900"
+                      >
+                        <ChevronRight className="w-6 h-6" />
+                      </button>
+                    </div>
+                  </header>
+
+                  {/* Cuadro de resultados */}
+                  <section className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+                    <div className="flex justify-between items-center text-base">
+                      <span className="text-slate-600 font-medium">Saldo anterior (arrastre)</span>
+                      <span className="font-bold tabular-nums">{formatSoles(periodSummary.openingCents)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-base text-emerald-700">
+                      <span className="font-semibold">+ Total de ingresos</span>
+                      <span className="font-extrabold tabular-nums">{formatSoles(periodSummary.incomeCents)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-base text-rose-700">
+                      <span className="font-semibold">− Total de egresos</span>
+                      <span className="font-extrabold tabular-nums">{formatSoles(periodSummary.expenseCents)}</span>
+                    </div>
+                    <div className="border-t border-slate-200 pt-2.5 flex justify-between items-center text-base">
+                      <span className="font-bold text-slate-800">Balance neto</span>
+                      <span
+                        className={`font-extrabold tabular-nums ${
+                          periodSummary.netCents >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                        }`}
+                      >
+                        {periodSummary.netCents >= 0 ? '+' : ''}
+                        {formatSoles(periodSummary.netCents)}
+                      </span>
+                    </div>
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex justify-between items-center">
+                      <span className="font-extrabold text-emerald-950 text-base">Saldo final</span>
+                      <span className="text-2xl font-extrabold tabular-nums text-emerald-900">
+                        {formatSoles(periodSummary.closingCents)}
+                      </span>
+                    </div>
+                  </section>
+
+                  {/* Saldo por cuenta al cierre */}
+                  {accounts.length > 0 && (
+                    <section className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+                      <h2 className="text-base font-bold text-slate-900">Saldo por cuenta al cierre</h2>
+                      {accounts.map((acc) => (
+                        <div key={acc.id} className="flex justify-between items-center text-base py-1 border-b border-slate-100 last:border-0">
+                          <span className="font-semibold text-slate-800">{acc.name}</span>
+                          <span className="font-bold tabular-nums text-slate-900">
+                            {formatSoles(periodSummary.perAccountEnding[acc.id] || 0)}
+                          </span>
+                        </div>
+                      ))}
+                    </section>
+                  )}
+
+                  {/* Desglose anual mes a mes */}
+                  {summaryMode === 'year' && (
+                    <section className="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2">
+                      <h2 className="text-base font-bold text-slate-900 px-1">Mes a mes ({selectedYear})</h2>
+                      <div className="divide-y divide-slate-100 text-sm">
+                        {periodSummary.monthlyBreakdown.map((mb) => (
+                          <div key={mb.monthIndex} className="py-2 px-1 flex items-center justify-between gap-2">
+                            <span className="font-bold text-slate-800 w-24">{mb.label}</span>
+                            <span className="text-emerald-700 font-semibold tabular-nums">+{formatSoles(mb.incomeCents)}</span>
+                            <span className="text-rose-700 font-semibold tabular-nums">−{formatSoles(mb.expenseCents)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Exportar y Copia de Seguridad */}
+                  <section className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <ShieldCheck className="w-5 h-5 text-emerald-700" />
+                      Reportes y respaldo
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={handleExportCSV}
+                      className="w-full min-h-[52px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base flex items-center justify-center gap-2"
+                    >
+                      <FileSpreadsheet className="w-5 h-5" />
+                      Exportar CSV / Excel
+                    </button>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleExportJSON}
+                        className="min-h-[50px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm flex items-center justify-center gap-1.5 border border-slate-300"
+                      >
+                        <Download className="w-4 h-4" />
+                        Guardar copia
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="min-h-[50px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm flex items-center justify-center gap-1.5 border border-slate-300"
+                      >
+                        <Upload className="w-4 h-4" />
+                        Cargar copia
+                      </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="application/json,.json"
+                        onChange={handleSelectImportFile}
+                        className="hidden"
+                      />
+                    </div>
+                    {lastBackupDate && (
+                      <p className="text-xs text-slate-600 text-center">
+                        Última copia de seguridad: {formatDateDisplay(lastBackupDate)}
+                      </p>
+                    )}
+                  </section>
+                </>
+              )}
+            </main>
+
+            {/* ================= NAVEGACIÓN INFERIOR FIJA ================= */}
+            <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+              {[
+                { id: 'inicio', label: 'Inicio', icon: Home },
+                { id: 'recordatorios', label: 'Recordatorios', icon: Bell, badge: dueOrOverdueReminders.length },
+                { id: 'cuentas', label: 'Cuentas', icon: Wallet },
+                { id: 'resumen', label: 'Resumen', icon: BarChart3 }
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative flex-1 min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                      active ? 'text-emerald-800 bg-emerald-50 font-extrabold' : 'text-slate-600 font-semibold'
+                    }`}
+                  >
+                    <Icon className="w-6 h-6" />
+                    <span className="text-[11px]">{tab.label}</span>
+                    {tab.badge > 0 && (
+                      <span className="absolute top-1 right-4 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-700 text-white text-[10px] font-bold flex items-center justify-center">
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* ================= MODAL: HISTORIAL COMPLETO ================= */}
+            {showHistoryModal && (
+              <div className="fixed inset-0 z-50 bg-[#F6F7F4] flex justify-center">
+                <div className="w-full max-w-md h-full flex flex-col">
+                  <div className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setShowHistoryModal(false)}
+                      className="min-h-[46px] px-3 rounded-xl bg-slate-100 text-slate-900 font-bold text-base flex items-center gap-1.5"
+                    >
+                      <ArrowLeft className="w-5 h-5" />
+                      Volver
+                    </button>
+                    <span className="text-lg font-extrabold text-slate-900">Historial</span>
+                    <div className="w-16" />
+                  </div>
+
+                  <div className="p-4 bg-white border-b border-slate-200 space-y-2.5">
+                    <div className="relative">
+                      <Search className="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={histSearch}
+                        onChange={(e) => setHistSearch(e.target.value)}
+                        placeholder="Buscar por glosa o categoría..."
+                        className="w-full min-h-[48px] pl-11 pr-10 rounded-xl border border-slate-300 text-base text-slate-900 bg-slate-50"
+                      />
+                      {histSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setHistSearch('')}
+                          aria-label="Limpiar búsqueda"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={histFilterType}
+                        onChange={(e) => setHistFilterType(e.target.value)}
+                        className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm font-bold bg-white text-slate-900"
+                      >
+                        <option value="all">Todos los tipos</option>
+                        <option value="income">Ingresos</option>
+                        <option value="expense">Egresos</option>
+                        <option value="transfer">Transferencias</option>
+                      </select>
+                      <select
+                        value={histFilterAccount}
+                        onChange={(e) => setHistFilterAccount(e.target.value)}
+                        className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm font-bold bg-white text-slate-900"
+                      >
+                        <option value="all">Todas las cuentas</option>
+                        {accounts.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+                    {filteredHistory.length === 0 ? (
+                      <p className="text-center text-slate-600 py-10 text-base">
+                        No se encontraron movimientos con esos filtros.
+                      </p>
+                    ) : (
+                      filteredHistory.map((tx) => {
+                        const isIncome = tx.type === 'income';
+                        const isExpense = tx.type === 'expense';
+                        return (
+                          <div
+                            key={tx.id}
+                            className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5"
+                          >
+                            <div className="flex justify-between items-start gap-2">
+                              <div className="min-w-0">
+                                <p className="text-base font-bold text-slate-900">
+                                  {tx.description || (tx.type === 'transfer' ? 'Transferencia' : tx.category)}
+                                </p>
+                                <p className="text-sm text-slate-600">
+                                  {tx.type === 'transfer'
+                                    ? `${accountMap[tx.accountId]?.name || '—'} → ${accountMap[tx.toAccountId]?.name || '—'}`
+                                    : `${accountMap[tx.accountId]?.name || '—'} · ${tx.category}`}{' '}
+                                  · {formatDateDisplay(tx.date)}
+                                </p>
+                              </div>
+                              <p
+                                className={`text-lg font-extrabold tabular-nums shrink-0 ${
+                                  isIncome ? 'text-emerald-700' : isExpense ? 'text-rose-700' : 'text-sky-700'
+                                }`}
+                              >
+                                {isIncome ? '+' : isExpense ? '−' : '⇄'} {formatSoles(tx.amountCents)}
+                              </p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowHistoryModal(false);
+                                  openEditTxWizard(tx);
+                                }}
+                                className="min-h-[42px] rounded-xl bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-1"
+                              >
+                                <Pencil className="w-4 h-4" /> Editar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => requestDeleteTransaction(tx)}
+                                className="min-h-[42px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm flex items-center justify-center gap-1"
+                              >
+                                <Trash2 className="w-4 h-4" /> Anular
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= ASISTENTE DE MOVIMIENTOS ================= */}
+            {txWizard && (
+              <TransactionWizard
+                wizard={txWizard}
+                setWizard={setTxWizard}
+                accounts={sortedAccountsForSelection}
+                accountBalances={accountBalances}
+                accountMap={accountMap}
+                todayStr={todayStr}
+                getTxSteps={getTxSteps}
+                onClose={() => setTxWizard(null)}
+                onCreateAccount={() => {
+                  setTxWizard(null);
+                  openCreateAccountModal();
+                }}
+                onSave={(finalTx, isEdit) => {
+                  setLastUsedAccountId(finalTx.accountId);
+                  if (isEdit) {
+                    setTransactions((prev) => prev.map((t) => (t.id === finalTx.id ? finalTx : t)));
+                  } else {
+                    setTransactions((prev) => [finalTx, ...prev]);
+                  }
+                  setTxWizard((prev) => ({ ...prev, savedTx: finalTx }));
+                }}
+                onDeleteSaved={(tx) => {
+                  requestDeleteTransaction(tx, () => setTxWizard(null));
+                }}
+              />
+            )}
+
+            {/* ================= ASISTENTE DE RECORDATORIOS ================= */}
+            {remWizard && (
+              <ReminderWizard
+                wizard={remWizard}
+                setWizard={setRemWizard}
+                accounts={sortedAccountsForSelection}
+                accountBalances={accountBalances}
+                todayStr={todayStr}
+                onClose={() => setRemWizard(null)}
+                onSave={(finalRem, isEdit) => {
+                  setLastUsedAccountId(finalRem.accountId);
+                  if (isEdit) {
+                    setReminders((prev) => prev.map((r) => (r.id === finalRem.id ? finalRem : r)));
+                    showToast('Recordatorio actualizado');
+                  } else {
+                    setReminders((prev) => [...prev, finalRem]);
+                    showToast(finalRem.isVariableAmount ? 'Recordatorio guardado (monto por confirmar)' : 'Recordatorio guardado');
+                  }
+                  setRemWizard(null);
+                }}
+              />
+            )}
+
+            {/* ================= MODAL: CREAR / EDITAR CUENTA ================= */}
+            {accountModal.open && (
+              <AccountModal
+                editing={accountModal.editing}
+                onClose={() => setAccountModal({ open: false, editing: null })}
+                onSave={handleSaveAccount}
+              />
+            )}
+
+            {/* ================= MODAL: INGRESAR MONTO REAL AL REGISTRAR RECORDATORIO ================= */}
+            {registerAmountModal && (
+              <RegisterAmountModal
+                reminder={registerAmountModal}
+                accountName={accountMap[registerAmountModal.accountId]?.name || '—'}
+                onClose={() => setRegisterAmountModal(null)}
+                onConfirm={(cents) => handleRegisterReminder(registerAmountModal, cents)}
+              />
+            )}
+
+            {/* ================= MODAL: POSPONER RECORDATORIO ================= */}
+            {postponeModal && (
+              <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                <div className="bg-white rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-bold text-slate-900">Posponer recordatorio</h3>
+                    <button
+                      type="button"
+                      onClick={() => setPostponeModal(null)}
+                      className="p-2 rounded-xl bg-slate-100 text-slate-800"
+                    >
+                      <X className="w-6 h-6" />
+                    </button>
+                  </div>
+                  <p className="text-base text-slate-700">
+                    ¿Para cuándo desea mover <strong>{postponeModal.description || postponeModal.category}</strong>?
+                  </p>
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handlePostponeReminder(postponeModal, addDaysLocal(todayStr, 1))}
+                      className="w-full min-h-[52px] rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-base"
+                    >
+                      Mañana ({formatDateDisplay(addDaysLocal(todayStr, 1))})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePostponeReminder(postponeModal, addDaysLocal(todayStr, 3))}
+                      className="w-full min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base"
+                    >
+                      En 3 días ({formatDateDisplay(addDaysLocal(todayStr, 3))})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePostponeReminder(postponeModal, addDaysLocal(todayStr, 7))}
+                      className="w-full min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base"
+                    >
+                      En 1 semana ({formatDateDisplay(addDaysLocal(todayStr, 7))})
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= MODAL: CONFIRMAR IMPORTACIÓN JSON ================= */}
+            {importPreviewModal && (
+              <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                <div className="bg-white rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+                  <h3 className="text-xl font-bold text-slate-900">Restaurar copia de seguridad</h3>
+                  <p className="text-base text-slate-700">
+                    Esto reemplazará los datos actuales por el archivo seleccionado:
+                  </p>
+                  <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1 text-base">
+                    <p><strong>{importPreviewModal.accounts.length}</strong> cuenta(s)</p>
+                    <p><strong>{importPreviewModal.transactions.length}</strong> movimiento(s)</p>
+                    <p><strong>{importPreviewModal.reminders.length}</strong> recordatorio(s)</p>
+                  </div>
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={confirmImportData}
+                      className="w-full min-h-[54px] rounded-2xl bg-emerald-700 text-white font-bold text-base"
+                    >
+                      Sí, restaurar copia
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setImportPreviewModal(null)}
+                      className="w-full min-h-[52px] rounded-2xl bg-slate-100 text-slate-900 font-bold text-base"
+                    >
+                      No, cancelar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= MODAL: CONFIRMACIÓN GENERAL ================= */}
+            {confirmModal && (
+              <div className="fixed inset-0 z-[70] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                <div className="bg-white rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-7 h-7 text-rose-700 shrink-0 mt-0.5" />
+                    <h3 className="text-xl font-bold text-slate-900">{confirmModal.title}</h3>
+                  </div>
+                  <p className="text-base text-slate-700 whitespace-pre-line">{confirmModal.details}</p>
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={confirmModal.onConfirm}
+                      className="w-full min-h-[54px] rounded-2xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-base"
+                    >
+                      {confirmModal.confirmText || 'Sí, eliminar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmModal(null)}
+                      className="w-full min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base"
+                    >
+                      {confirmModal.cancelText || 'No, volver'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // SUBCOMPONENTE: ASISTENTE DE MOVIMIENTOS (1 PREGUNTA POR PANTALLA)
+    // ============================================================
+    function TransactionWizard({
+      wizard,
+      setWizard,
+      accounts,
+      accountBalances,
+      accountMap,
+      todayStr,
+      getTxSteps,
+      onClose,
+      onCreateAccount,
+      onSave,
+      onDeleteSaved
+    }) {
+      if (wizard.blocked) {
+        return (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl p-6 w-full max-w-sm space-y-4 text-center shadow-2xl">
+              <Wallet className="w-12 h-12 text-emerald-700 mx-auto" />
+              <h3 className="text-xl font-bold text-slate-900">
+                {wizard.blocked === 'need_one_account'
+                  ? 'Primero cree una cuenta'
+                  : 'Necesita al menos 2 cuentas'}
+              </h3>
+              <p className="text-base text-slate-600">
+                {wizard.blocked === 'need_one_account'
+                  ? 'Para registrar ingresos o egresos debe crear al menos una cuenta.'
+                  : 'Para realizar una transferencia necesita una cuenta de origen y una de destino.'}
+              </p>
+              <button
+                type="button"
+                onClick={onCreateAccount}
+                className="w-full min-h-[54px] rounded-2xl bg-emerald-700 text-white font-bold text-base"
+              >
+                Crear cuenta
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full min-h-[48px] rounded-2xl bg-slate-100 text-slate-900 font-bold text-base"
+              >
+                Volver
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      if (wizard.savedTx) {
+        const tx = wizard.savedTx;
+        const label = tx.type === 'income' ? 'Ingreso' : tx.type === 'expense' ? 'Egreso' : 'Transferencia';
+        return (
+          <div className="fixed inset-0 z-50 bg-[#F6F7F4] flex justify-center">
+            <div className="w-full max-w-md h-full flex flex-col justify-center p-6 space-y-6 text-center">
+              <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                <Check className="w-10 h-10" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-2xl font-extrabold text-slate-900">Registro guardado</h2>
+                <p className="text-lg font-bold text-slate-800">
+                  {label} de {formatSoles(tx.amountCents)}
+                </p>
+                <p className="text-base text-slate-600">
+                  {tx.type === 'transfer'
+                    ? `${accountMap[tx.accountId]?.name || '—'} → ${accountMap[tx.toAccountId]?.name || '—'}`
+                    : `${accountMap[tx.accountId]?.name || '—'} — ${tx.category}`}
+                </p>
+                {tx.description && <p className="text-sm text-slate-600">Glosa: {tx.description}</p>}
+              </div>
+              <div className="space-y-3 pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full min-h-[58px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-lg font-bold"
+                >
+                  Volver al inicio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWizard((prev) => ({ ...prev, savedTx: null, mode: 'edit', editingId: tx.id }))}
+                  className="w-full min-h-[52px] rounded-2xl bg-white border border-slate-300 text-slate-900 font-bold text-base"
+                >
+                  Editar registro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteSaved(tx)}
+                  className="w-full min-h-[48px] rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-base"
+                >
+                  Anular este registro
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const steps = getTxSteps(wizard.type);
+      const currentStep = steps[wizard.stepIndex] || 'amount';
+      const amountCents = parseAmountStringToCents(wizard.amountStr);
+      const categories = wizard.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const titleLabel =
+        wizard.type === 'income' ? 'Ingreso' : wizard.type === 'expense' ? 'Egreso' : 'Transferencia';
+      const accentBtn =
+        wizard.type === 'income'
+          ? 'bg-emerald-700 hover:bg-emerald-800'
+          : wizard.type === 'expense'
+          ? 'bg-rose-700 hover:bg-rose-800'
+          : 'bg-sky-700 hover:bg-sky-800';
+
+      const handleBack = () => {
+        if (wizard.stepIndex === 0) onClose();
+        else setWizard((prev) => ({ ...prev, stepIndex: prev.stepIndex - 1 }));
+      };
+
+      const handleFinish = (overrideDesc = null) => {
+        const finalDesc = overrideDesc !== null ? overrideDesc : wizard.description.trim();
+        const finalTx = {
+          id: wizard.mode === 'edit' && wizard.editingId ? wizard.editingId : generateId('tx'),
+          type: wizard.type,
+          amountCents,
+          accountId: wizard.accountId,
+          toAccountId: wizard.type === 'transfer' ? wizard.toAccountId : null,
+          category: wizard.type === 'transfer' ? 'Transferencia' : wizard.category || 'Otros',
+          description: finalDesc,
+          date: wizard.date || todayStr,
+          createdAt: Date.now()
+        };
+        onSave(finalTx, wizard.mode === 'edit');
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-[#F6F7F4] flex justify-center">
+          <div className="w-full max-w-md h-full flex flex-col">
+            <div className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={handleBack}
+                className="min-h-[46px] px-3 rounded-xl bg-slate-100 text-slate-900 font-bold text-base flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                Atrás
+              </button>
+              <span className="text-sm font-bold text-slate-600">
+                {titleLabel} · Paso {wizard.stepIndex + 1} de {steps.length}
+              </span>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl bg-slate-100 text-slate-800">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 flex flex-col justify-between gap-4">
+              {currentStep === 'amount' && (
+                <>
+                  <div className="text-center space-y-2 pt-2">
+                    <h2 className="text-2xl font-bold text-slate-900">Monto (S/)</h2>
+                    <div className="bg-white rounded-3xl py-5 px-4 border-2 border-slate-300 shadow-sm">
+                      <p className="text-[40px] leading-none font-extrabold tabular-nums text-slate-900">
+                        S/ {wizard.amountStr || '0.00'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <CustomKeypad
+                      valueStr={wizard.amountStr}
+                      onChange={(val) => setWizard((prev) => ({ ...prev, amountStr: val }))}
+                    />
+                    <button
+                      type="button"
+                      disabled={amountCents <= 0}
+                      onClick={() => setWizard((prev) => ({ ...prev, stepIndex: prev.stepIndex + 1 }))}
+                      className={`w-full min-h-[60px] rounded-2xl text-lg font-bold transition-all ${
+                        amountCents > 0 ? `${accentBtn} text-white` : 'bg-slate-300 text-slate-600 cursor-not-allowed'
+                      }`}
+                    >
+                      Siguiente
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {currentStep === 'account' && (
+                <div className="space-y-4 pt-2">
+                  <h2 className="text-2xl font-bold text-slate-900 text-center">
+                    {wizard.type === 'income' ? '¿Cuenta de abono?' : '¿Cuenta de origen?'}
+                  </h2>
+                  <div className="space-y-2.5">
+                    {accounts.map((acc) => {
+                      const selected = wizard.accountId === acc.id;
+                      return (
+                        <button
+                          key={acc.id}
+                          type="button"
+                          onClick={() => {
+                            const other = accounts.find((a) => a.id !== acc.id)?.id || '';
+                            setWizard((prev) => ({
+                              ...prev,
+                              accountId: acc.id,
+                              toAccountId:
+                                prev.type === 'transfer' && (!prev.toAccountId || prev.toAccountId === acc.id)
+                                  ? other
+                                  : prev.toAccountId,
+                              stepIndex: prev.stepIndex + 1
+                            }));
+                          }}
+                          className={`w-full min-h-[64px] rounded-2xl px-4 py-3 border-2 flex items-center justify-between transition-all ${
+                            selected ? 'bg-emerald-50 border-emerald-600' : 'bg-white border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="text-lg font-bold text-slate-900">{acc.name}</span>
+                          <span className="text-base font-bold tabular-nums text-slate-700">
+                            {formatSoles(accountBalances[acc.id]?.currentCents || 0)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 'toAccount' && (
+                <div className="space-y-4 pt-2">
+                  <h2 className="text-2xl font-bold text-slate-900 text-center">¿Cuenta de destino?</h2>
+                  <div className="space-y-2.5">
+                    {accounts
+                      .filter((acc) => acc.id !== wizard.accountId)
+                      .map((acc) => {
+                        const selected = wizard.toAccountId === acc.id;
+                        return (
+                          <button
+                            key={acc.id}
+                            type="button"
+                            onClick={() =>
+                              setWizard((prev) => ({
+                                ...prev,
+                                toAccountId: acc.id,
+                                stepIndex: prev.stepIndex + 1
+                              }))
+                            }
+                            className={`w-full min-h-[64px] rounded-2xl px-4 py-3 border-2 flex items-center justify-between transition-all ${
+                              selected ? 'bg-sky-50 border-sky-600' : 'bg-white border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            <span className="text-lg font-bold text-slate-900">{acc.name}</span>
+                            <span className="text-base font-bold tabular-nums text-slate-700">
+                              {formatSoles(accountBalances[acc.id]?.currentCents || 0)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 'category' && (
+                <div className="space-y-4 pt-2">
+                  <h2 className="text-2xl font-bold text-slate-900 text-center">¿Categoría?</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          setWizard((prev) => ({
+                            ...prev,
+                            category: cat.id,
+                            stepIndex: prev.stepIndex + 1
+                          }))
+                        }
+                        className={`min-h-[68px] rounded-2xl p-3 border-2 text-lg font-bold transition-all ${
+                          wizard.category === cat.id
+                            ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                            : 'bg-white border-slate-200 text-slate-900 hover:bg-slate-50'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWizard((prev) => ({
+                        ...prev,
+                        category: 'Otros',
+                        stepIndex: prev.stepIndex + 1
+                      }))
+                    }
+                    className="w-full min-h-[52px] rounded-2xl bg-slate-200 text-slate-900 font-bold text-base"
+                  >
+                    Omitir (guardar como Otros)
+                  </button>
+                </div>
+              )}
+
+              {currentStep === 'details' && (
+                <div className="flex-1 flex flex-col justify-between gap-5 pt-2">
+                  <div className="space-y-5">
+                    <h2 className="text-2xl font-bold text-slate-900 text-center">Fecha y glosa</h2>
+
+                    <div className="space-y-2">
+                      <label className="block text-base font-bold text-slate-900">Fecha</label>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setWizard((prev) => ({ ...prev, date: todayStr, showCustomDate: false }))}
+                          className={`min-h-[52px] rounded-2xl font-bold text-base border-2 ${
+                            wizard.date === todayStr && !wizard.showCustomDate
+                              ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                              : 'bg-white border-slate-200 text-slate-800'
+                          }`}
+                        >
+                          Hoy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWizard((prev) => ({ ...prev, date: getYesterdayLocal(), showCustomDate: false }))
+                          }
+                          className={`min-h-[52px] rounded-2xl font-bold text-base border-2 ${
+                            wizard.date === getYesterdayLocal() && !wizard.showCustomDate
+                              ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                              : 'bg-white border-slate-200 text-slate-800'
+                          }`}
+                        >
+                          Ayer
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setWizard((prev) => ({ ...prev, showCustomDate: true }))}
+                        className="text-sm font-bold text-emerald-800 underline flex items-center gap-1.5 pt-1"
+                      >
+                        <Calendar className="w-4 h-4" />
+                        Elegir otra fecha ({formatDateDisplay(wizard.date)})
+                      </button>
+                      {wizard.showCustomDate && (
+                        <input
+                          type="date"
+                          value={wizard.date}
+                          onChange={(e) => setWizard((prev) => ({ ...prev, date: e.target.value || todayStr }))}
+                          className="w-full min-h-[52px] rounded-2xl border-2 border-slate-300 px-4 text-base font-bold bg-white text-slate-900"
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-base font-bold text-slate-900">
+                        Glosa / Descripción (opcional)
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={wizard.description}
+                          onChange={(e) => setWizard((prev) => ({ ...prev, description: e.target.value }))}
+                          placeholder="Ej. Mercado, recibo de luz, sueldo..."
+                          className="w-full min-h-[56px] rounded-2xl border-2 border-slate-300 pl-4 pr-12 text-lg text-slate-900 bg-white"
+                        />
+                        {wizard.description && (
+                          <button
+                            type="button"
+                            onClick={() => setWizard((prev) => ({ ...prev, description: '' }))}
+                            aria-label="Limpiar glosa"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleFinish()}
+                      className={`w-full min-h-[60px] rounded-2xl text-white text-lg font-bold ${accentBtn}`}
+                    >
+                      {wizard.description.trim() ? 'Guardar' : 'Omitir glosa y guardar'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // SUBCOMPONENTE: ASISTENTE DE RECORDATORIOS (1 PREGUNTA POR PANTALLA)
+    // ============================================================
+    function ReminderWizard({ wizard, setWizard, accounts, accountBalances, todayStr, onClose, onSave }) {
+      const steps = ['type', 'amount', 'account', 'category', 'details'];
+      const currentStep = steps[wizard.stepIndex] || 'type';
+      const amountCents = parseAmountStringToCents(wizard.amountStr);
+      const categories = wizard.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+
+      const handleBack = () => {
+        if (wizard.stepIndex === 0) onClose();
+        else setWizard((prev) => ({ ...prev, stepIndex: prev.stepIndex - 1 }));
+      };
+
+      const handleFinish = () => {
+        const isVariable = amountCents <= 0;
+        onSave(
+          {
+            id: wizard.mode === 'edit' && wizard.editingId ? wizard.editingId : generateId('rem'),
+            type: wizard.type,
+            amountCents: isVariable ? 0 : amountCents,
+            isVariableAmount: isVariable,
+            accountId: wizard.accountId,
+            category: wizard.category || 'Otros',
+            frequency: wizard.frequency,
+            dueDate: wizard.dueDate || todayStr,
+            description: wizard.description.trim(),
+            status: 'pending',
+            completedDate: null
+          },
+          wizard.mode === 'edit'
+        );
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-[#F6F7F4] flex justify-center">
+          <div className="w-full max-w-md h-full flex flex-col">
+            <div className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={handleBack}
+                className="min-h-[46px] px-3 rounded-xl bg-slate-100 text-slate-900 font-bold text-base flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                Atrás
+              </button>
+              <span className="text-sm font-bold text-slate-600">
+                Recordatorio · Paso {wizard.stepIndex + 1} de {steps.length}
+              </span>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl bg-slate-100 text-slate-800">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 flex flex-col justify-between gap-4">
+              {currentStep === 'type' && (
+                <div className="space-y-4 pt-4">
+                  <h2 className="text-2xl font-bold text-slate-900 text-center">¿Qué desea recordar?</h2>
+                  <button
+                    type="button"
+                    onClick={() => setWizard((prev) => ({ ...prev, type: 'expense', stepIndex: 1 }))}
+                    className="w-full min-h-[82px] rounded-3xl bg-rose-700 text-white p-5 text-left shadow-sm"
+                  >
+                    <p className="text-xl font-extrabold">Cuenta por pagar (Egreso)</p>
+                    <p className="text-sm text-rose-100">Ej. recibo de luz, agua, alquiler, tarjeta</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWizard((prev) => ({ ...prev, type: 'income', stepIndex: 1 }))}
+                    className="w-full min-h-[82px] rounded-3xl bg-emerald-700 text-white p-5 text-left shadow-sm"
+                  >
+                    <p className="text-xl font-extrabold">Cuenta por cobrar (Ingreso)</p>
+                    <p className="text-sm text-emerald-100">Ej. pensión, alquiler a cobrar, sueldo</p>
+                  </button>
+                </div>
+              )}
+
+              {currentStep === 'amount' && (
+                <>
+                  <div className="text-center space-y-2 pt-2">
+                    <h2 className="text-2xl font-bold text-slate-900">¿Cuál es el monto?</h2>
+                    <p className="text-sm font-medium text-slate-600">
+                      Si el monto cambia cada mes (ej. luz o agua), puede dejarlo vacío y pulsar Siguiente.
+                    </p>
+                    <div className="bg-white rounded-3xl py-5 px-4 border-2 border-slate-300 shadow-sm">
+                      <p className="text-[40px] leading-none font-extrabold tabular-nums text-slate-900">
+                        {amountCents > 0 ? `S/ ${wizard.amountStr}` : 'Por confirmar'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <CustomKeypad
+                      valueStr={wizard.amountStr}
+                      onChange={(val) => setWizard((prev) => ({ ...prev, amountStr: val }))}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setWizard((prev) => ({ ...prev, stepIndex: prev.stepIndex + 1 }))}
+                      className="w-full min-h-[60px] rounded-2xl text-lg font-bold bg-amber-600 hover:bg-amber-700 text-white"
+                    >
+                      {amountCents > 0 ? 'Siguiente' : 'Siguiente (monto por confirmar)'}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {currentStep === 'account' && (
+                <div className="space-y-4 pt-2">
+                  <h2 className="text-2xl font-bold text-slate-900 text-center">
+                    {wizard.type === 'income' ? '¿En qué cuenta entrará?' : '¿De qué cuenta saldrá?'}
+                  </h2>
+                  <div className="space-y-2.5">
+                    {accounts.map((acc) => (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        onClick={() =>
+                          setWizard((prev) => ({ ...prev, accountId: acc.id, stepIndex: prev.stepIndex + 1 }))
+                        }
+                        className={`w-full min-h-[64px] rounded-2xl px-4 py-3 border-2 flex items-center justify-between ${
+                          wizard.accountId === acc.id
+                            ? 'bg-amber-50 border-amber-500'
+                            : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <span className="text-lg font-bold text-slate-900">{acc.name}</span>
+                        <span className="text-base font-bold tabular-nums text-slate-700">
+                          {formatSoles(accountBalances[acc.id]?.currentCents || 0)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 'category' && (
+                <div className="space-y-4 pt-2">
+                  <h2 className="text-2xl font-bold text-slate-900 text-center">¿Categoría?</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          setWizard((prev) => ({ ...prev, category: cat.id, stepIndex: prev.stepIndex + 1 }))
+                        }
+                        className={`min-h-[68px] rounded-2xl p-3 border-2 text-lg font-bold ${
+                          wizard.category === cat.id
+                            ? 'bg-amber-50 border-amber-500 text-amber-950'
+                            : 'bg-white border-slate-200 text-slate-900'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWizard((prev) => ({ ...prev, category: 'Otros', stepIndex: prev.stepIndex + 1 }))
+                    }
+                    className="w-full min-h-[52px] rounded-2xl bg-slate-200 text-slate-900 font-bold text-base"
+                  >
+                    Omitir (Otros)
+                  </button>
+                </div>
+              )}
+
+              {currentStep === 'details' && (
+                <div className="flex-1 flex flex-col justify-between gap-5 pt-2">
+                  <div className="space-y-4">
+                    <h2 className="text-2xl font-bold text-slate-900 text-center">Fecha, frecuencia y glosa</h2>
+
+                    <div className="space-y-2">
+                      <label className="block text-base font-bold text-slate-900">¿Cada cuánto se repite?</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {FREQUENCY_OPTIONS.map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setWizard((prev) => ({ ...prev, frequency: f.id }))}
+                            className={`min-h-[50px] rounded-2xl font-bold text-base border-2 ${
+                              wizard.frequency === f.id
+                                ? 'bg-amber-100 border-amber-600 text-amber-950'
+                                : 'bg-white border-slate-200 text-slate-800'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-base font-bold text-slate-900">Fecha de vencimiento</label>
+                      <input
+                        type="date"
+                        value={wizard.dueDate}
+                        onChange={(e) => setWizard((prev) => ({ ...prev, dueDate: e.target.value || todayStr }))}
+                        className="w-full min-h-[52px] rounded-2xl border-2 border-slate-300 px-4 text-base font-bold bg-white text-slate-900"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-base font-bold text-slate-900">Glosa / Descripción (opcional)</label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={wizard.description}
+                          onChange={(e) => setWizard((prev) => ({ ...prev, description: e.target.value }))}
+                          placeholder="Ej. Recibo de luz, pensión, alquiler..."
+                          className="w-full min-h-[56px] rounded-2xl border-2 border-slate-300 pl-4 pr-12 text-lg text-slate-900 bg-white"
+                        />
+                        {wizard.description && (
+                          <button
+                            type="button"
+                            onClick={() => setWizard((prev) => ({ ...prev, description: '' }))}
+                            aria-label="Limpiar glosa"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleFinish}
+                    className="w-full min-h-[60px] rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-lg font-bold"
+                  >
+                    {wizard.mode === 'edit' ? 'Guardar cambios' : 'Guardar recordatorio'}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // SUBCOMPONENTE: MODAL CREAR / EDITAR CUENTA
+    // ============================================================
+    function AccountModal({ editing, onClose, onSave }) {
+      const [name, setName] = useState(editing?.name || '');
+      const [initialStr, setInitialStr] = useState(
+        editing && editing.initialCents > 0 ? centsToEditableString(editing.initialCents) : ''
+      );
+      const [error, setError] = useState('');
+
+      const handleInitialChange = (raw) => {
+        let cleaned = raw.replace(',', '.').replace(/[^0-9.]/g, '');
+        const parts = cleaned.split('.');
+        if (parts.length > 2) {
+          cleaned = parts[0] + '.' + parts.slice(1).join('');
+        }
+        if (cleaned.includes('.')) {
+          const [intP, decP] = cleaned.split('.');
+          const normInt = intP.replace(/^0+(?=\d)/, '');
+          cleaned = `${normInt === '' ? '0' : normInt}.${decP.slice(0, 2)}`;
+        } else {
+          cleaned = cleaned.replace(/^0+(?=\d)/, '');
+        }
+        setInitialStr(cleaned);
+        setError('');
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!name.trim()) {
+          setError('Por favor escriba un nombre para la cuenta.');
+          return;
+        }
+        const cleanVal = initialStr.trim().replace(',', '.');
+        if (cleanVal !== '' && !/^\d+(\.\d{0,2})?$/.test(cleanVal)) {
+          setError('Ingrese un monto válido con máximo 2 decimales (ej. 500.50).');
+          return;
+        }
+        onSave(name, parseAmountStringToCents(cleanVal || '0'), editing?.id || null);
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md space-y-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-bold text-slate-900">
+                {editing ? 'Editar cuenta' : 'Nueva cuenta'}
+              </h3>
+              <button type="button" onClick={onClose} className="p-2 rounded-xl bg-slate-100 text-slate-800">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-base font-bold text-slate-900">Nombre de la cuenta</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError('');
+                  }}
+                  placeholder="Ej. BCP Premium, Efectivo, BBVA..."
+                  className="w-full min-h-[54px] rounded-2xl border-2 border-slate-300 pl-4 pr-12 text-lg font-semibold text-slate-900"
+                />
+                {name && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setName('');
+                      setError('');
+                    }}
+                    aria-label="Limpiar nombre"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 flex items-center justify-center"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+              {name.trim() === '' && (
+                <div className="flex flex-wrap gap-2">
+                  {ACCOUNT_CHIPS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        setName(chip);
+                        setError('');
+                      }}
+                      className="px-3.5 py-2 rounded-xl text-sm font-bold border bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300 transition-all"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-base font-bold text-slate-900">Saldo inicial (S/)</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={initialStr}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => handleInitialChange(e.target.value)}
+                placeholder="0.00"
+                className="w-full min-h-[54px] rounded-2xl border-2 border-slate-300 px-4 text-xl font-extrabold tabular-nums text-slate-900"
+              />
+            </div>
+
+            {error && <p className="text-sm font-bold text-rose-700">{error}</p>}
+
+            <button
+              type="submit"
+              className="w-full min-h-[58px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-lg font-bold"
+            >
+              {editing ? 'Guardar cambios' : 'Crear cuenta'}
+            </button>
+          </form>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // SUBCOMPONENTE: MODAL INGRESAR MONTO REAL AL REGISTRAR RECORDATORIO
+    // ============================================================
+    function RegisterAmountModal({ reminder, accountName, onClose, onConfirm }) {
+      const [amountStr, setAmountStr] = useState(
+        !reminder.isVariableAmount && reminder.amountCents > 0
+          ? centsToEditableString(reminder.amountCents)
+          : ''
+      );
+      const amountCents = parseAmountStringToCents(amountStr);
+      const isReceivable = reminder.type === 'income';
+
+      return (
+        <div className="fixed inset-0 z-50 bg-[#F6F7F4] flex justify-center">
+          <div className="w-full max-w-md h-full flex flex-col">
+            <div className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[46px] px-3 rounded-xl bg-slate-100 text-slate-900 font-bold text-base flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                Volver
+              </button>
+              <span className="text-base font-bold text-slate-900">
+                {isReceivable ? 'Registrar cobro' : 'Registrar pago'}
+              </span>
+              <div className="w-16" />
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 flex flex-col justify-between gap-4">
+              <div className="text-center space-y-2 pt-2">
+                <p className="text-lg font-bold text-slate-900">{reminder.description || reminder.category}</p>
+                <p className="text-sm font-medium text-slate-600">{accountName}</p>
+                <div className="bg-white rounded-3xl py-5 px-4 border-2 border-slate-300 shadow-sm mt-2">
+                  <p className="text-[40px] leading-none font-extrabold tabular-nums text-slate-900">
+                    S/ {amountStr || '0.00'}
+                  </p>
+                  {amountCents > 0 && (
+                    <p className="text-sm font-semibold text-slate-600 mt-2">
+                      Confirmado: {formatSoles(amountCents)}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <CustomKeypad valueStr={amountStr} onChange={setAmountStr} />
+                <button
+                  type="button"
+                  disabled={amountCents <= 0}
+                  onClick={() => onConfirm(amountCents)}
+                  className={`w-full min-h-[60px] rounded-2xl text-lg font-bold transition-all ${
+                    amountCents > 0
+                      ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                      : 'bg-slate-300 text-slate-600 cursor-not-allowed'
+                  }`}
+                >
+                  Confirmar y registrar ✓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
